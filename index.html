@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Linda Arte" />
+<meta name="theme-color" content="#0f0f1a" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon.svg" />
+<title>Linda Arte Finances</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --surface: #1a1a2e;
+    --surface2: #22223b;
+    --accent: #c9a96e;
+    --accent2: #e8c99a;
+    --green: #4caf8a;
+    --green-bg: rgba(76,175,138,0.12);
+    --red: #e07070;
+    --red-bg: rgba(224,112,112,0.12);
+    --text: #f0ece4;
+    --text2: #9896a4;
+    --border: rgba(201,169,110,0.18);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; overflow: hidden; }
+
+  .app { display: flex; flex-direction: column; height: 100dvh; max-width: 430px; margin: 0 auto; position: relative; }
+
+  /* Header */
+  .header { padding: 52px 20px 16px; background: var(--bg); flex-shrink: 0; }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+  .logo { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 600; color: var(--accent); line-height: 1.1; }
+  .logo span { display: block; font-size: 11px; font-weight: 300; color: var(--text2); font-family: 'DM Sans', sans-serif; letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+  .date-badge { font-size: 11px; color: var(--text2); background: var(--surface); padding: 6px 12px; border-radius: 99px; border: 0.5px solid var(--border); }
+
+  /* Metrics */
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .metric { background: var(--surface); border-radius: var(--radius-sm); padding: 12px; border: 0.5px solid var(--border); }
+  .metric-label { font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+  .metric-value { font-size: 18px; font-weight: 500; font-family: 'Playfair Display', serif; }
+  .v-green { color: var(--green); }
+  .v-red { color: var(--red); }
+  .v-gold { color: var(--accent); }
+
+  /* Scroll content */
+  .content { flex: 1; overflow-y: auto; padding: 0 20px 100px; -webkit-overflow-scrolling: touch; }
+  .section-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 1.5px; margin: 20px 0 12px; }
+
+  /* Service cards */
+  .services-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .svc-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; cursor: pointer; transition: all .18s; }
+  .svc-card.sel { background: rgba(201,169,110,0.12); border-color: var(--accent); }
+  .svc-card-name { font-size: 12px; color: var(--text2); line-height: 1.3; margin-bottom: 6px; }
+  .svc-card.sel .svc-card-name { color: var(--accent2); }
+  .svc-card-price { font-size: 18px; font-weight: 500; color: var(--text); font-family: 'Playfair Display', serif; }
+  .svc-card.sel .svc-card-price { color: var(--accent); }
+
+  /* Cart */
+  .cart { background: var(--surface); border-radius: var(--radius); border: 0.5px solid var(--border); overflow: hidden; margin-top: 12px; }
+  .cart-head { padding: 12px 16px; border-bottom: 0.5px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .cart-head-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; }
+  .cart-count { font-size: 11px; color: var(--accent); }
+  .cart-empty { text-align: center; padding: 20px; font-size: 13px; color: var(--text2); }
+  .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 11px 16px; border-bottom: 0.5px solid var(--border); }
+  .cart-item-name { font-size: 13px; flex: 1; }
+  .cart-item-price { font-size: 14px; color: var(--green); font-weight: 500; margin-left: 10px; }
+  .cart-item-del { background: none; border: none; color: var(--text2); font-size: 18px; cursor: pointer; padding: 0 4px; }
+  .cart-total-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; }
+  .cart-total-label { font-size: 13px; color: var(--text2); }
+  .cart-total-val { font-size: 22px; font-family: 'Playfair Display', serif; color: var(--green); }
+
+  .client-input { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; color: var(--text); font-size: 14px; font-family: 'DM Sans', sans-serif; width: 100%; display: block; margin-top: 12px; }
+  .client-input::placeholder { color: var(--text2); }
+
+  .reg-btn { width: 100%; padding: 15px; border-radius: var(--radius); border: none; background: linear-gradient(135deg, var(--accent), #b8905a); color: #0f0f1a; font-size: 15px; font-weight: 500; cursor: pointer; margin-top: 14px; font-family: 'DM Sans', sans-serif; letter-spacing: 0.3px; }
+  .reg-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* Expense cards */
+  .exp-cats { display: flex; flex-direction: column; gap: 12px; }
+  .exp-cat { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .exp-cat-head { padding: 14px 16px 10px; display: flex; align-items: center; gap: 8px; border-bottom: 0.5px solid var(--border); }
+  .exp-cat-icon { font-size: 16px; }
+  .exp-cat-title { font-size: 13px; font-weight: 500; color: var(--accent2); }
+  .exp-row { display: flex; align-items: center; padding: 10px 16px; border-bottom: 0.5px solid rgba(201,169,110,0.08); gap: 10px; }
+  .exp-row:last-child { border-bottom: none; }
+  .exp-row-label { font-size: 13px; color: var(--text2); flex: 1; }
+  .exp-row input { width: 90px; background: var(--surface2); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; color: var(--text); font-size: 14px; font-family: 'DM Sans', sans-serif; text-align: right; }
+  .exp-row input::placeholder { color: var(--text2); }
+  .exp-plus { width: 34px; height: 34px; background: rgba(201,169,110,0.1); border: 0.5px solid var(--accent); border-radius: 8px; color: var(--accent); font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .exp-plus:active { transform: scale(0.93); }
+  .personal-desc { width: calc(100% - 32px); background: var(--surface2); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; color: var(--text); font-size: 13px; font-family: 'DM Sans', sans-serif; margin: 10px 16px 6px; }
+  .personal-desc::placeholder { color: var(--text2); }
+
+  .date-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .date-row label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; }
+  .date-row input { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; color: var(--text); font-size: 13px; font-family: 'DM Sans', sans-serif; }
+
+  /* History */
+  .hist-list { display: flex; flex-direction: column; gap: 8px; }
+  .hist-item { background: var(--surface); border-radius: var(--radius-sm); border: 0.5px solid var(--border); padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+  .hist-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .hist-info { flex: 1; min-width: 0; }
+  .hist-desc { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hist-meta { font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .hist-amount { font-size: 15px; font-weight: 500; font-family: 'Playfair Display', serif; flex-shrink: 0; }
+  .hist-del { background: none; border: none; color: var(--text2); font-size: 18px; cursor: pointer; padding: 0 2px; }
+
+  /* Summary */
+  .chart-wrap { background: var(--surface); border-radius: var(--radius); border: 0.5px solid var(--border); padding: 16px; margin-bottom: 12px; }
+  .chart-legend { display: flex; gap: 16px; margin-bottom: 12px; }
+  .leg { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text2); }
+  .leg-dot { width: 8px; height: 8px; border-radius: 2px; }
+  .chart-canvas-wrap { position: relative; width: 100%; height: 180px; }
+  .top-svc { background: var(--surface); border-radius: var(--radius); border: 0.5px solid var(--border); overflow: hidden; }
+  .top-svc-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 0.5px solid rgba(201,169,110,0.08); font-size: 13px; }
+  .top-svc-row:last-child { border-bottom: none; }
+  .top-svc-count { font-size: 11px; color: var(--text2); margin-right: 10px; }
+  .top-svc-total { color: var(--green); font-weight: 500; }
+
+  /* Annual */
+  .anual-total-card { background: var(--surface); border-radius: var(--radius); border: 0.5px solid var(--border); padding: 16px; display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+  .anual-total-item { text-align: center; }
+  .anual-total-label { font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .anual-total-val { font-size: 20px; font-weight: 500; font-family: 'Playfair Display', serif; }
+  .cal-grid { display: flex; flex-direction: column; gap: 10px; }
+  .cal-month { background: var(--surface); border-radius: var(--radius-sm); border: 0.5px solid var(--border); overflow: hidden; }
+  .cal-month-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 0.5px solid var(--border); }
+  .cal-month-name { font-size: 13px; font-weight: 500; color: var(--accent2); font-family: 'Playfair Display', serif; }
+  .cal-month-bal { font-size: 13px; font-weight: 500; }
+  .cal-month-body { display: grid; grid-template-columns: 1fr 1fr; }
+  .cal-month-inc { padding: 10px 14px; border-right: 0.5px solid var(--border); }
+  .cal-month-exp { padding: 10px 14px; }
+  .cal-sub-label { font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .cal-sub-val { font-size: 16px; font-weight: 500; font-family: 'Playfair Display', serif; }
+  .cal-empty { font-size: 12px; color: var(--text2); text-align: center; padding: 12px; }
+  .year-btn { padding: 6px 16px; border-radius: 99px; border: 0.5px solid var(--border); background: var(--surface); color: var(--text2); font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+  .year-btn.active { background: rgba(201,169,110,0.15); border-color: var(--accent); color: var(--accent); }
+
+  /* Price editor */
+  .price-editor { display: flex; flex-direction: column; gap: 10px; }
+  .price-row { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+  .price-row-name { flex: 1; font-size: 13px; color: var(--text); line-height: 1.3; }
+  .price-row input { width: 80px; background: var(--surface2); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 7px 10px; color: var(--text); font-size: 14px; font-family: 'Playfair Display', serif; text-align: right; }
+  .save-prices-btn { width: 100%; padding: 14px; border-radius: var(--radius); border: none; background: linear-gradient(135deg, var(--accent), #b8905a); color: #0f0f1a; font-size: 15px; font-weight: 500; cursor: pointer; margin-top: 6px; font-family: 'DM Sans', sans-serif; }
+
+  /* Bottom nav */
+  .nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(15,15,26,0.95); backdrop-filter: blur(20px); border-top: 0.5px solid var(--border); display: flex; padding: 10px 0 24px; z-index: 100; }
+  .nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; cursor: pointer; padding: 6px 0; }
+  .nav-icon { font-size: 20px; line-height: 1; }
+  .nav-label { font-size: 10px; color: var(--text2); letter-spacing: 0.5px; font-family: 'DM Sans', sans-serif; }
+  .nav-btn.active .nav-label { color: var(--accent); }
+  .nav-btn.active .nav-icon { filter: drop-shadow(0 0 4px var(--accent)); }
+
+  /* Toast */
+  .toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: var(--green); color: #0f0f1a; padding: 10px 22px; border-radius: 99px; font-size: 13px; font-weight: 500; z-index: 999; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; }
+  .empty { text-align: center; padding: 40px 20px; color: var(--text2); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div class="logo">Linda Arte<span>Finances</span></div>
+      <div class="date-badge" id="today-badge"></div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Ingresos</div><div class="metric-value v-green" id="m-income">$0</div></div>
+      <div class="metric"><div class="metric-label">Gastos</div><div class="metric-value v-red" id="m-expense">$0</div></div>
+      <div class="metric"><div class="metric-label">Balance</div><div class="metric-value v-gold" id="m-balance">$0</div></div>
+    </div>
+  </div>
+
+  <div class="content" id="content">
+
+    <!-- COBRAR -->
+    <div id="tab-cobrar">
+      <div class="section-label">Servicios</div>
+      <div class="services-grid" id="svc-grid"></div>
+      <div class="cart" style="margin-top:12px">
+        <div class="cart-head"><span class="cart-head-label">Seleccionados</span><span class="cart-count" id="cart-count">0</span></div>
+        <div id="cart-body"><div class="cart-empty">Toca un servicio para agregar</div></div>
+        <div id="cart-foot" style="display:none">
+          <div class="cart-total-row"><span class="cart-total-label">Total a cobrar</span><span class="cart-total-val" id="cart-total">$0.00</span></div>
+        </div>
+      </div>
+      <input type="text" class="client-input" id="f-client" placeholder="Nombre del cliente (opcional)" />
+      <button class="reg-btn" id="reg-btn" onclick="registerSale()" disabled>Registrar cobro</button>
+    </div>
+
+    <!-- GASTOS -->
+    <div id="tab-gastos" style="display:none">
+      <div class="section-label">Fecha del gasto</div>
+      <div class="date-row"><input type="date" id="g-date" /></div>
+      <div class="exp-cats">
+        <div class="exp-cat">
+          <div class="exp-cat-head"><span class="exp-cat-icon">🧴</span><span class="exp-cat-title">Materiales</span></div>
+          <div class="exp-row"><span class="exp-row-label">Cejas</span><input type="number" id="g-cejas" placeholder="0.00" min="0" step="0.01" /><button class="exp-plus" onclick="addExp('g-cejas','Materiales cejas')">+</button></div>
+          <div class="exp-row"><span class="exp-row-label">Pestañas</span><input type="number" id="g-pestanas" placeholder="0.00" min="0" step="0.01" /><button class="exp-plus" onclick="addExp('g-pestanas','Materiales pestañas')">+</button></div>
+          <div class="exp-row"><span class="exp-row-label">Depilación</span><input type="number" id="g-depil" placeholder="0.00" min="0" step="0.01" /><button class="exp-plus" onclick="addExp('g-depil','Materiales depilación')">+</button></div>
+        </div>
+        <div class="exp-cat">
+          <div class="exp-cat-head"><span class="exp-cat-icon">🏠</span><span class="exp-cat-title">Servicios</span></div>
+          <div class="exp-row"><span class="exp-row-label">Arriendo</span><input type="number" id="g-arriendo" placeholder="0.00" min="0" step="0.01" /><button class="exp-plus" onclick="addExp('g-arriendo','Arriendo')">+</button></div>
+          <div class="exp-row"><span class="exp-row-label">Wifi</span><input type="number" id="g-wifi" placeholder="0.00" min="0" step="0.01" /><button class="exp-plus" onclick="addExp('g-wifi','Wifi')">+</button></div>
+        </div>
+        <div class="exp-cat">
+          <div class="exp-cat-head"><span class="exp-cat-icon">👤</span><span class="exp-cat-title">Gastos personales</span></div>
+          <input type="text" class="personal-desc" id="g-pdesc" placeholder="Descripción (ej: transporte)" />
+          <div class="exp-row"><span class="exp-row-label">Monto</span><input type="number" id="g-personal" placeholder="0.00" min="0" step="0.01" /><button class="exp-plus" onclick="addPersonal()">+</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORIAL -->
+    <div id="tab-historial" style="display:none">
+      <div class="section-label">Movimientos</div>
+      <div class="hist-list" id="hist-list"></div>
+    </div>
+
+    <!-- RESUMEN -->
+    <div id="tab-resumen" style="display:none">
+      <div class="section-label">Tendencia mensual</div>
+      <div class="chart-wrap">
+        <div class="chart-legend">
+          <div class="leg"><div class="leg-dot" style="background:#4caf8a"></div>Ingresos</div>
+          <div class="leg"><div class="leg-dot" style="background:#e07070"></div>Gastos</div>
+        </div>
+        <div class="chart-canvas-wrap"><canvas id="trendChart">Sin datos.</canvas></div>
+      </div>
+      <div class="section-label">Servicios más vendidos</div>
+      <div class="top-svc" id="top-svc"></div>
+    </div>
+
+    <!-- ANUAL -->
+    <div id="tab-anual" style="display:none">
+      <div class="section-label">Resumen anual</div>
+      <div id="year-selector" style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;"></div>
+      <div class="anual-total-card" id="anual-totals"></div>
+      <div class="section-label" style="margin-top:16px">Mes a mes</div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+
+    <!-- PRECIOS -->
+    <div id="tab-config" style="display:none">
+      <div class="section-label">Ajustar precios de servicios</div>
+      <div class="price-editor" id="price-editor"></div>
+      <button class="save-prices-btn" onclick="savePrices()">Guardar precios</button>
+    </div>
+
+  </div>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="switchTab('cobrar',this)"><span class="nav-icon">💅</span><span class="nav-label">Cobrar</span></button>
+    <button class="nav-btn" onclick="switchTab('gastos',this)"><span class="nav-icon">🧾</span><span class="nav-label">Gastos</span></button>
+    <button class="nav-btn" onclick="switchTab('historial',this)"><span class="nav-icon">📋</span><span class="nav-label">Historial</span></button>
+    <button class="nav-btn" onclick="switchTab('resumen',this)"><span class="nav-icon">📊</span><span class="nav-label">Resumen</span></button>
+    <button class="nav-btn" onclick="switchTab('anual',this)"><span class="nav-icon">📅</span><span class="nav-label">Anual</span></button>
+    <button class="nav-btn" onclick="switchTab('config',this)"><span class="nav-icon">⚙️</span><span class="nav-label">Precios</span></button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// Register service worker for PWA
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+}
+
+const DEFAULT_SVCS = [
+  {id:1,name:'Depilación y pigmentación de cejas',price:5},
+  {id:2,name:'Depilación de cejas',price:3},
+  {id:3,name:'Pigmentación de cejas',price:3},
+  {id:4,name:'Depilación de bozo',price:1},
+  {id:5,name:'Depilación de axilas',price:3},
+  {id:6,name:'Lifting de pestañas',price:13},
+  {id:7,name:'Pestañas punto por punto',price:8},
+];
+
+let SVCS = JSON.parse(localStorage.getItem('laf_svcs')||'null') || DEFAULT_SVCS;
+let txs = JSON.parse(localStorage.getItem('laf_txs')||'[]');
+let cart = [];
+let chart = null;
+
+const todayStr = new Date().toISOString().slice(0,10);
+document.getElementById('g-date').value = todayStr;
+document.getElementById('today-badge').textContent = new Date().toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'});
+
+function save(){ localStorage.setItem('laf_txs', JSON.stringify(txs)); }
+function fmt(n){ return '$'+Math.abs(n).toFixed(2); }
+
+function updateMetrics(){
+  const month = todayStr.slice(0,7);
+  const m = txs.filter(t=>t.date.startsWith(month));
+  const inc = m.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0);
+  const exp = m.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);
+  const bal = inc-exp;
+  document.getElementById('m-income').textContent = fmt(inc);
+  document.getElementById('m-expense').textContent = fmt(exp);
+  const bel = document.getElementById('m-balance');
+  bel.textContent = (bal<0?'-':'')+fmt(bal);
+  bel.className = 'metric-value '+(bal>=0?'v-gold':'v-red');
+}
+
+function renderSvcs(){
+  document.getElementById('svc-grid').innerHTML = SVCS.map(s=>{
+    const sel = cart.some(c=>c.id===s.id);
+    return `<div class="svc-card${sel?' sel':''}" onclick="toggleSvc(${s.id})">
+      <div class="svc-card-name">${s.name}</div>
+      <div class="svc-card-price">${fmt(s.price)}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleSvc(id){
+  const s = SVCS.find(x=>x.id===id);
+  const i = cart.findIndex(c=>c.id===id);
+  if(i>=0) cart.splice(i,1); else cart.push({...s});
+  renderSvcs(); renderCart();
+}
+
+function renderCart(){
+  const body = document.getElementById('cart-body');
+  const foot = document.getElementById('cart-foot');
+  const btn = document.getElementById('reg-btn');
+  document.getElementById('cart-count').textContent = cart.length;
+  if(!cart.length){
+    body.innerHTML='<div class="cart-empty">Toca un servicio para agregar</div>';
+    foot.style.display='none'; btn.disabled=true; return;
+  }
+  const sum = cart.reduce((a,c)=>a+c.price,0);
+  body.innerHTML = cart.map(c=>`<div class="cart-item">
+    <span class="cart-item-name">${c.name}</span>
+    <span class="cart-item-price">${fmt(c.price)}</span>
+    <button class="cart-item-del" onclick="toggleSvc(${c.id})">×</button>
+  </div>`).join('');
+  document.getElementById('cart-total').textContent = fmt(sum);
+  foot.style.display=''; btn.disabled=false;
+}
+
+function registerSale(){
+  if(!cart.length) return;
+  const client = document.getElementById('f-client').value.trim();
+  const sum = cart.reduce((a,c)=>a+c.price,0);
+  const desc = (client?client+': ':'')+cart.map(c=>c.name).join(', ');
+  txs.unshift({id:Date.now(),date:todayStr,desc,cat:'Servicio',type:'income',amount:sum,services:[...cart]});
+  save(); cart=[];
+  document.getElementById('f-client').value='';
+  renderSvcs(); renderCart(); updateMetrics();
+  toast('Cobro registrado: '+fmt(sum));
+}
+
+function addExp(inputId, label){
+  const amount = parseFloat(document.getElementById(inputId).value);
+  const date = document.getElementById('g-date').value;
+  if(!amount||amount<=0) return;
+  txs.unshift({id:Date.now(),date,desc:label,cat:'Gasto',type:'expense',amount});
+  document.getElementById(inputId).value='';
+  save(); updateMetrics();
+  toast('Gasto guardado: '+label+' '+fmt(amount));
+}
+
+function addPersonal(){
+  const amount = parseFloat(document.getElementById('g-personal').value);
+  const desc = document.getElementById('g-pdesc').value.trim()||'Gasto personal';
+  const date = document.getElementById('g-date').value;
+  if(!amount||amount<=0) return;
+  txs.unshift({id:Date.now(),date,desc,cat:'Personal',type:'expense',amount});
+  document.getElementById('g-personal').value='';
+  document.getElementById('g-pdesc').value='';
+  save(); updateMetrics();
+  toast('Gasto guardado: '+desc+' '+fmt(amount));
+}
+
+function renderHistory(){
+  const el = document.getElementById('hist-list');
+  if(!txs.length){el.innerHTML='<div class="empty">Aún no hay movimientos</div>';return;}
+  el.innerHTML = txs.map(t=>{
+    const color = t.type==='income'?'#4caf8a':'#e07070';
+    const sign = t.type==='income'?'+':'-';
+    return `<div class="hist-item">
+      <div class="hist-dot" style="background:${color}"></div>
+      <div class="hist-info">
+        <div class="hist-desc">${t.desc}</div>
+        <div class="hist-meta">${t.date} · ${t.cat}</div>
+      </div>
+      <div class="hist-amount" style="color:${color}">${sign}${fmt(t.amount)}</div>
+      <button class="hist-del" onclick="delTx(${t.id})">×</button>
+    </div>`;
+  }).join('');
+}
+
+function delTx(id){
+  txs = txs.filter(t=>t.id!==id);
+  save(); updateMetrics(); renderHistory(); if(chart) updateChart();
+}
+
+function updateChart(){
+  const map={};
+  txs.forEach(t=>{const m=t.date.slice(0,7);if(!map[m])map[m]={income:0,expense:0};map[m][t.type]+=t.amount;});
+  const months=Object.keys(map).sort();
+  const labels=months.map(m=>{const[y,mo]=m.split('-');return new Date(y,mo-1).toLocaleString('es',{month:'short'});});
+  const inc=months.map(m=>parseFloat(map[m].income.toFixed(2)));
+  const exp=months.map(m=>parseFloat(map[m].expense.toFixed(2)));
+  if(!chart){
+    chart=new Chart(document.getElementById('trendChart'),{type:'bar',data:{labels,datasets:[
+      {label:'Ingresos',data:inc,backgroundColor:'#4caf8a',borderRadius:6,borderSkipped:false},
+      {label:'Gastos',data:exp,backgroundColor:'#e07070',borderRadius:6,borderSkipped:false}
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:'#9896a4',font:{size:11}},grid:{display:false}},
+              y:{ticks:{color:'#9896a4',callback:v=>'$'+v,font:{size:11}},grid:{color:'rgba(201,169,110,0.08)'}}}}});
+  } else {
+    chart.data.labels=labels;chart.data.datasets[0].data=inc;chart.data.datasets[1].data=exp;chart.update();
+  }
+  const svcMap={};
+  txs.filter(t=>t.type==='income'&&t.services).forEach(t=>t.services.forEach(s=>{
+    if(!svcMap[s.name])svcMap[s.name]={count:0,total:0};
+    svcMap[s.name].count++;svcMap[s.name].total+=s.price;
+  }));
+  const top=Object.entries(svcMap).sort((a,b)=>b[1].count-a[1].count).slice(0,5);
+  const el=document.getElementById('top-svc');
+  el.innerHTML=top.length?top.map(([n,d])=>`<div class="top-svc-row"><span style="flex:1;font-size:12px">${n}</span><span class="top-svc-count">${d.count}x</span><span class="top-svc-total">${fmt(d.total)}</span></div>`).join(''):'<div class="empty">Sin datos aún</div>';
+}
+
+function renderAnual(){
+  const years=[...new Set(txs.map(t=>t.date.slice(0,4)))];
+  const currentYear=new Date().getFullYear().toString();
+  if(!years.includes(currentYear)) years.push(currentYear);
+  years.sort().reverse();
+  const selEl=document.getElementById('year-selector');
+  let selYear=selEl.dataset.year||currentYear;
+  if(!years.includes(selYear)) selYear=years[0];
+  selEl.dataset.year=selYear;
+  selEl.innerHTML=years.map(y=>`<button class="year-btn${y===selYear?' active':''}" onclick="selectYear('${y}')">${y}</button>`).join('');
+  const MONTHS=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const monthData={};
+  for(let i=1;i<=12;i++){const key=selYear+'-'+(i<10?'0'+i:i);monthData[key]={income:0,expense:0,name:MONTHS[i-1]};}
+  txs.filter(t=>t.date.startsWith(selYear)).forEach(t=>{const m=t.date.slice(0,7);if(monthData[m])monthData[m][t.type]+=t.amount;});
+  const allMonths=Object.values(monthData);
+  const yearInc=allMonths.reduce((a,m)=>a+m.income,0);
+  const yearExp=allMonths.reduce((a,m)=>a+m.expense,0);
+  const yearBal=yearInc-yearExp;
+  document.getElementById('anual-totals').innerHTML=`
+    <div class="anual-total-item"><div class="anual-total-label">Ingresos</div><div class="anual-total-val v-green">${fmt(yearInc)}</div></div>
+    <div class="anual-total-item"><div class="anual-total-label">Gastos</div><div class="anual-total-val v-red">${fmt(yearExp)}</div></div>
+    <div class="anual-total-item"><div class="anual-total-label">Ganancia</div><div class="anual-total-val ${yearBal>=0?'v-gold':'v-red'}">${(yearBal<0?'-':'')+fmt(yearBal)}</div></div>`;
+  document.getElementById('cal-grid').innerHTML=Object.entries(monthData).map(([key,m])=>{
+    const bal=m.income-m.expense;
+    const hasData=m.income>0||m.expense>0;
+    const balColor=bal>=0?'var(--green)':'var(--red)';
+    return `<div class="cal-month"><div class="cal-month-head"><span class="cal-month-name">${m.name}</span>${hasData?`<span class="cal-month-bal" style="color:${balColor}">${bal>=0?'+':''}${fmt(bal)}</span>`:'<span class="cal-month-bal" style="color:var(--text2)">—</span>'}</div>${hasData?`<div class="cal-month-body"><div class="cal-month-inc"><div class="cal-sub-label">Ingresos</div><div class="cal-sub-val v-green">${fmt(m.income)}</div></div><div class="cal-month-exp"><div class="cal-sub-label">Gastos</div><div class="cal-sub-val v-red">${fmt(m.expense)}</div></div></div>`:'<div class="cal-empty">Sin movimientos</div>'}</div>`;
+  }).join('');
+}
+
+function selectYear(y){document.getElementById('year-selector').dataset.year=y;renderAnual();}
+
+function renderPriceEditor(){
+  document.getElementById('price-editor').innerHTML=SVCS.map(s=>`
+    <div class="price-row">
+      <span class="price-row-name">${s.name}</span>
+      <input type="number" id="price-${s.id}" value="${s.price}" min="0" step="0.01" />
+    </div>`).join('');
+}
+
+function savePrices(){
+  SVCS.forEach(s=>{const val=parseFloat(document.getElementById('price-'+s.id).value);if(!isNaN(val)&&val>=0)s.price=val;});
+  localStorage.setItem('laf_svcs',JSON.stringify(SVCS));
+  renderSvcs();
+  toast('¡Precios actualizados!');
+}
+
+function switchTab(name,btn){
+  ['cobrar','gastos','historial','resumen','anual','config'].forEach(t=>document.getElementById('tab-'+t).style.display=t===name?'':'none');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('content').scrollTop=0;
+  if(name==='historial') renderHistory();
+  if(name==='resumen') updateChart();
+  if(name==='anual') renderAnual();
+  if(name==='config') renderPriceEditor();
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+renderSvcs(); renderCart(); updateMetrics();
+</script>
+</body>
+</html>
